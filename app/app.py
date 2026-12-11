@@ -8,7 +8,7 @@ app = Flask(__name__)
 # Read configuration from environment variables (with sensible defaults)
 REDIS_HOST = os.getenv("REDIS_HOST", "redis")
 REDIS_PORT = int(os.getenv("REDIS_PORT", "6379"))
-APP_VERSION = os.getenv("APP_VERSION", "1.0.0")
+APP_VERSION = os.getenv("APP_VERSION", "2.0.0")
 
 # Create a Redis client instance
 redis_client = redis.Redis(
