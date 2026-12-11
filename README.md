@@ -48,9 +48,10 @@ Automated Visitor Counter Application/
 ├── jenkins/
 │   └── Dockerfile          # Custom Jenkins image with Docker CLI & Compose v2 installed
 ├── nginx/
-│   └── default.conf        # Nginx reverse proxy rules forwarding port 80 -> flask-app:5000
+│   ├── default.conf        # Nginx reverse proxy rules forwarding port 80 -> flask-app:5000
+│   └── Dockerfile          # Self-contained Nginx image (bakes in default.conf)
 ├── .gitignore              # Prevents cache, secrets, and OS junk files from being committed
-├── docker-compose.yml      # Defines all 4 containers, volumes, configs, and network
+├── docker-compose.yml      # Defines all 4 containers, volumes, and network
 ├── Jenkinsfile             # 6-stage CI/CD pipeline definition
 └── README.md               # Complete documentation and setup instructions
 ```
@@ -113,9 +114,9 @@ Access Jenkins:
 ## CI/CD Pipeline Stages
 
 1. **Stage 1: Checkout Code from GitHub** — Clones the latest commit from GitHub.
-2. **Stage 2: Build Docker Images** — Runs `docker compose build flask-app`.
+2. **Stage 2: Build Docker Images** — Runs `docker compose build flask-app nginx`.
 3. **Stage 3: Test the Application** — Runs Python `unittest` checks inside the newly built Docker image.
-4. **Stage 4: Deploy Application with Docker Compose** — Runs `docker compose up -d redis flask-app nginx`.
+4. **Stage 4: Deploy Application with Docker Compose** — Runs `docker compose up -d --no-recreate redis`, then `docker compose up -d --no-deps flask-app nginx`, so Redis data and Jenkins are never restarted.
 5. **Stage 5: Verify Application Health** — Calls `http://nginx/health` and `http://nginx/api/count` through the Docker network.
 6. **Stage 6: Display Pipeline Status** — Reports `SUCCESS` or `FAILURE` in Jenkins logs.
 
