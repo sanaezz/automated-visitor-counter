@@ -28,8 +28,8 @@ pipeline {
 
         stage('Stage 2: Build Docker Images') {
             steps {
-                echo 'Building the Flask application Docker image...'
-                sh 'docker compose build flask-app'
+                echo 'Building the Flask and Nginx Docker images...'
+                sh 'docker compose build flask-app nginx'
             }
         }
 
@@ -79,8 +79,11 @@ if not result.wasSuccessful():
         stage('Stage 4: Deploy Application with Docker Compose') {
             steps {
                 echo 'Deploying Redis, Flask, and Nginx containers using Docker Compose...'
-                // Explicitly deploy only app containers so Jenkins does not restart itself
-                sh 'docker compose up -d redis flask-app nginx'
+                // Keep Redis data container intact and exclude Jenkins so Jenkins never restarts itself
+                sh '''
+                    docker compose up -d --no-recreate redis
+                    docker compose up -d --no-deps flask-app nginx
+                '''
             }
         }
 
